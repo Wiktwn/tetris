@@ -784,8 +784,8 @@ struct ContextWindowElements {
   const size_t nl_size;
   const char *ansi_nl;
   
-  const uint32_t prev_col;
-  const uint32_t prev_row;
+  const uint32_t preview_row;
+  const uint32_t preview_col;
 };
 
 const struct ContextWindowElements CW_elems = {
@@ -796,8 +796,8 @@ const struct ContextWindowElements CW_elems = {
 
   .nl_size = 8,
   .ansi_nl = "\033[12D\033[B",
-  .prev_col = 27,
-  .prev_row = 10,
+  .preview_row = 27,
+  .preview_col = 10,
 };
 
 void ContextWindow_drawRow(const void *ptr, size_t nmemb) {
@@ -820,7 +820,7 @@ void ContextWindow_drawTetramino(Tetramino *tet) {
   int16_t center_y = (width_y / 2) + start_y;
   */
   
-  printf("\033[%u;%uH", CW_elems.prev_row, CW_elems.prev_col);
+  printf("\033[%u;%uH", CW_elems.preview_col, CW_elems.preview_row);
   
   for (int32_t i = 0; i < 4; i++) {
     for (int32_t j = 0; j < 4; j++) {
