@@ -1,3 +1,0 @@
-width = 9
-name = 'wiktwn'
-score = #80

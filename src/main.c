@@ -308,14 +308,14 @@ void Tetramino_draw(Tetramino *tet, const char* px) {
 
   for (uint32_t i = 0; i < 4; i++) {
     for (uint32_t j = 0; j < 4; j++) {
-      if (!INRANGE(0, (int32_t)(i + tet->y), screen_height) || !INRANGE(0, (int32_t)(j + tet->x), screen_width))
+      if (!INRANGE(0, (int32_t)(i + (unsigned)tet->y), screen_height) || !INRANGE(0, (int32_t)(j + (unsigned)tet->x), screen_width))
         continue;
       
       if (shape & (0x8000 >> (4 * i + j))) { // check if shape section is opaque
-        uint32_t real_x = (tet->x + j) * screen_pixel_width;
+        uint32_t real_x = ((unsigned)tet->x + j) * screen_pixel_width;
         
-        Screen_setAt(real_x,     tet->y + i, px[0]);
-        Screen_setAt(real_x + 1, tet->y + i, px[1]);
+        Screen_setAt(real_x,     (unsigned)tet->y + i, px[0]);
+        Screen_setAt(real_x + 1, (unsigned)tet->y + i, px[1]);
       }
     }
   }
@@ -330,12 +330,12 @@ uint32_t Tetramino_isColliding(Tetramino *tet) {
 
   for (uint32_t i = 0; i < 4; i++) {
     for (uint32_t j = 0; j < 4; j++) {
-      if (!INRANGE(0, (int32_t)(i + tet->y), screen_height) || !INRANGE(0, (int32_t)(j + tet->x), screen_width))
+      if (!INRANGE(0, (int32_t)(i + (unsigned)tet->y), screen_height) || !INRANGE(0, (int32_t)(j + (unsigned)tet->x), screen_width))
         continue;
       
       if (shape & (0x8000 >> (4 * i + j) )) {
-        uint32_t real_x = (tet->x + j) * screen_pixel_width;
-        uint32_t real_y =  tet->y + i;
+        uint32_t real_x = ((unsigned)tet->x + j) * screen_pixel_width;
+        uint32_t real_y =  (unsigned)tet->y + i;
         
         // printf("x=%i\n\r", tet->x);
         // segfault last call        
@@ -452,7 +452,7 @@ void Tetramino_attemptLateralMove(Tetramino *tet) {
   if (actions.x_offset == 0) return; // no movement laterally
 
   // apply hypothetical move
-  int16_t px = tet->x;
+  int16_t px = (int16_t)tet->x;
 
   // constrain x
   int16_t *x_bounds = Tetramino_getXBounds(tet);
@@ -569,7 +569,7 @@ void Tetramino_randomizeShapeBucket() {
   // shape_groups_length = 5;
   
   for (size_t i = 4; i > 0; i--) {
-    size_t j = (size_t)((double)rand() / ((double)RAND_MAX + 1) * (i + 1));
+    size_t j = (size_t)((double)rand() / ((double)RAND_MAX + 1) * (double)(i + 1));
 
     struct TetraminoShapeGroup temp = shape_groups[j];
     shape_groups[j] = shape_groups[i];
@@ -593,12 +593,12 @@ void Tetramino_randomize(Tetramino *tet) {
   }
   
   uint32_t shape = group.offset;
-  uint32_t varient = rand() % group.nshapes;
+  uint32_t varient = (unsigned)rand() % group.nshapes;
   // uint32_t rotation = rand() % 4;
   uint32_t rotation = DEG_0;
   
-  tet->id = shape + varient;
-  tet->rotation = rotation;
+  tet->id = (uint16_t)(shape + varient);
+  tet->rotation = (uint16_t)rotation;
 }
 
 void Tetramino_respawn(Tetramino *tet) {
@@ -610,13 +610,13 @@ void Tetramino_respawn(Tetramino *tet) {
   // that can collide with the tetramino immediately then we quit
   // its also possible that a good quit condition would be to check if
   // a fallen tetramino is outside of the screen's bounds
-  uint32_t respawn_y = tet->y++;
+  uint32_t respawn_y = (unsigned)tet->y++;
   if (Tetramino_isColliding(tet)) {
     // queue up a quit action
     actions.quit = true;
   } else {
     // reset tet back to correct position
-    tet->y = respawn_y;
+    tet->y = (signed)respawn_y;
   }
 
   Tetramino_randomize(&tetramino_next);
@@ -687,12 +687,12 @@ void Screen_dropAbove(uint32_t start_y) {
   if (start_y == screen_height - 1)
     return;
   
-  for (int32_t i = start_y; i >= 0; i--) {
+  for (int32_t i = (signed)start_y; i >= 0; i--) {
     for (uint32_t j = 0; j < screen_real_width; j++) {
-      char c = Screen_getAt(j, i);
+      char c = Screen_getAt(j, (unsigned)i);
       
-      Screen_setAt(j, i + 1, c); // set new
-      Screen_setAt(j, i, ' '); // clear old
+      Screen_setAt(j, (unsigned)i + 1, c); // set new
+      Screen_setAt(j, (unsigned)i, ' '); // clear old
     }
   }
 }
@@ -710,8 +710,8 @@ void Game_updateScore(uint32_t nlines) {
 
   uint32_t gravity = level_gravities[Game_level];
   double drop_time = (double)gravity / 30;
-  force_drop_interval.tv_sec = (uint64_t)drop_time;
-  force_drop_interval.tv_nsec = (uint64_t)(fmod(drop_time, 1) * NANOPERSEC);
+  force_drop_interval.tv_sec = (int64_t)drop_time;
+  force_drop_interval.tv_nsec = (int64_t)(fmod(drop_time, 1) * NANOPERSEC);
 
   uint32_t scores[4] = {40, 100, 300, 1200};
   if (nlines != 0)
@@ -725,13 +725,13 @@ void Screen_clearDropLines(void) {
 
     // needs to be a while loop because consecutive line clears will be put into the current row
     uint32_t nlines = 0;
-    while (Screen_shouldClearLine(i)) {
+    while (Screen_shouldClearLine((unsigned)i)) {
       
-      Screen_clearLine(i);
+      Screen_clearLine((unsigned)i);
       if (i == 0)
         continue;
       
-      Screen_dropAbove(i - 1);
+      Screen_dropAbove((unsigned)i - 1);
       nlines++;
     }
 
@@ -1013,7 +1013,7 @@ int main(int argc, char *argv[]) {
   clock_gettime(CLOCK_MONOTONIC, &timestamp_previous_drop);
 
   // ensure new rng seed
-  srand(time(0));  
+  srand((uint32_t)time(0));  
   // initialize all characters to whitespace
   Screen_init();
 
