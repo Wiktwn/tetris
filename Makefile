@@ -10,6 +10,12 @@ OBJ_DIR = ./obj/
 # Name of the output executable
 TARGET  = tetris
 
+# List of source files to compile
+SOURCES = main.c term.c
+
+# List of libraries to link TARGET against
+LIBRARIES = 
+
 # Flags common across compiling targets
 CFLAGS = -MMD -MP -std=c23 -Wall -Wextra $(addprefix -I,$(INC_DIR))
 
@@ -24,11 +30,8 @@ LDFLAGS =
 LDFLAGS_DEV =
 LDFLAGS_REL = -WL,--gc-sections
 
-# List of source files to compile
-SOURCES = main.c term.c
 # Generate list of object files to compile sources to
 OBJECTS = $(SOURCES:.c=.o)
-
 # append corresponding directory to the associated file
 OBJECTS  := $(addprefix $(OBJ_DIR),$(OBJECTS))
 SOURCES  := $(addprefix $(SRC_DIR),$(SOURCES))
@@ -46,7 +49,7 @@ db:
 
 # debug rules
 dev: CFLAGS += $(CFLAGS_DEV)
-dev: LDFLAGS += $(LDFALGS_DEV)
+dev: LDFLAGS += $(LDFLAGS_DEV)
 dev: $(TARGET)
 
 # release rules
@@ -56,7 +59,8 @@ release: $(TARGET)
 
 # Rule to link the executable
 $(TARGET): $(OBJECTS)
-	$(CC) $(CFLAGS) $(LDFLAGS) $^ -o $@
+	@echo "Linking $(TARGET): $^"
+	@$(CC) $(CFLAGS) $(LDFLAGS) $^ -o $@
 	
 # Generic compilation rule
 $(OBJ_DIR)%.o: $(SRC_DIR)%.c | MKDIRS
