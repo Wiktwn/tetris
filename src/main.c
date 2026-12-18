@@ -368,7 +368,7 @@ void Tetramino_constrainToScreen(Tetramino *tet) {
 
 void Input_processEscapeSequnce(uint16_t *i) {
   char c;
-  sscanf(input.keys + (*i), "\033[%c", &c);
+  sscanf(&input.keys[*i], "\033[%c", &c);
 
   switch (c) {
     case 'B': // Down Arrow
