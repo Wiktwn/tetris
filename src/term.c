@@ -149,17 +149,26 @@ void Terminal_getCursorPosition() {
 
 size_t Terminal_readAllInputs(char *buffer, size_t buffer_size) {
 #if defined(__linux__)
-  buffer_size++;
-  size_t nread;
-  char c;
-  size_t index = 0;
-  
-  while ((nread = read(STDIN_FILENO, &c, 1)) == 1 && index < buffer_size) {
-    buffer[index] = c;
-    index++;
+  // Why is this here?
+  // buffer_size++;
+
+  // read input into buffer
+  ssize_t nread = read(STDIN_FILENO, buffer, buffer_size);
+
+  if (nread == -1) {
+    // read call failed
+    fprintf(stderr, "call to syscall read failed when attempting to read user input!");
+    perror("read");
+    exit(1);
   }
 
-  return index;
+  if ((unsigned)nread == buffer_size) {
+    // we reached the max of the buffer size
+    fprintf(stderr, "WARNING: Input buffer was completely filled by user input. Possibly some was missed!");
+  }
+
+  // Return the number of bytes we read as input
+  return (unsigned)nread;
 
 #elif defined(_WIN32) || defined(_WIN64)
 

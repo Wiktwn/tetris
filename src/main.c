@@ -350,23 +350,20 @@ uint32_t Tetramino_isColliding(Tetramino *tet) {
   return 0;
 }
 
-void Input_readAllKeys(void) {
-  // reset input
-  input.length = 0;
-  
-  size_t nread = Terminal_readAllInputs(input.keys, 50ull);
-  input.length = (uint64_t)nread;
-}
-
 void Tetramino_constrainToScreen(Tetramino *tet) {
   int16_t *x_bounds = Tetramino_getXBounds(tet);
   int16_t *y_bounds = Tetramino_getYBounds(tet);
   
   tet->x = MAX(-x_bounds[0], MIN(tet->x, screen_width  - x_bounds[1] - x_bounds[0]));
   tet->y =                   MIN(tet->y, screen_height - y_bounds[1] - y_bounds[0]);
+}
 
-  // printf("x=%i\n", tet->x);
-  // Screen_getAt(tet->x + x_bounds[0], tet->y);
+void Input_readAllKeys(void) {
+  // reset input buffer
+  input.length = 0;
+  
+  size_t nread = Terminal_readAllInputs(input.keys, INPUT_BUFFERSIZE);
+  input.length = (uint64_t)nread;
 }
 
 void Input_processEscapeSequnce(uint16_t *i) {
