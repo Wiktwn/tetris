@@ -69,21 +69,16 @@ void Terminal_setRaw() {
     struct termios raw;
     tcgetattr(STDIN_FILENO, &raw);
 
-    // raw.c_iflag &= ~(IXON);   // disable XON / XOFF control flow
-    raw.c_iflag &= ~(ICRNL);  // disable automatic input translation
-    // raw.c_iflag &= ~(BRKINT); // disable break kill signal
-    raw.c_iflag &= ~(INPCK);  // disable parity checking
-    raw.c_iflag &= ~(ISTRIP); // disable stripping of 8th bit
+    raw.c_iflag &= ~((tcflag_t)ICRNL);     // disable automatic input translation
+    raw.c_iflag &= ~((tcflag_t)INPCK);     // disable parity checking
+    raw.c_iflag &= ~((tcflag_t)ISTRIP);    // disable stripping of 8th bit
 
-    // raw.c_oflag &= ~(OPOST);  // disable output pre-processing
+    raw.c_lflag &= ~((tcflag_t)ECHO);      // disable character echoing
+    raw.c_lflag &= ~((tcflag_t)ICANON);    // disable cannonical mode
+    raw.c_lflag |= CS8;          // set the character size to 8
 
-    raw.c_lflag &= ~(ECHO);   // disable character echoing
-    raw.c_lflag &= ~(ICANON); // disable cannonical mode
-    // raw.c_lflag &= ~(ISIG);   // disable interupt and kill signals
-    raw.c_lflag |= CS8;       // set the character size to 8
-
-    raw.c_cc[VMIN] = 0;       // set min chars read to 0; allows reading nothing
-    raw.c_cc[VTIME] = 1;      // set max wait time for read() to 0.1s
+    raw.c_cc[VMIN] = 0;          // set min chars read to 0; allows reading nothing
+    raw.c_cc[VTIME] = 1;         // set max wait time for read() to 0.1s
 
     if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw)) {
       perror("Terminal raw");
@@ -118,7 +113,14 @@ void Terminal_restore() {
     // resposition cursor
     char pos_str[32];
     int len = snprintf(pos_str, 32, "\033[%d;%dH", restore_row, restore_col);
-    write(STDOUT_FILENO, pos_str, len);
+
+    if (len < 0) {
+      // an error occurred
+      perror("snprintf");
+      return; // TODO: refactor this whole system to make this a good place for a call to exit()
+    }
+    
+    write(STDOUT_FILENO, pos_str, (unsigned)len);
         
     if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &saved_state)) {
       perror("Terminal restore");
@@ -141,7 +143,7 @@ void Terminal_getCursorPosition() {
   write(STDOUT_FILENO, "\033[6n", 4);
   
   char buff[32];
-  int nchars = read(STDIN_FILENO, buff, 32);
+  ssize_t nchars = read(STDIN_FILENO, buff, 32);
   
   buff[MIN(nchars, 31)] = '\0';
   sscanf(buff, "%*c%*c%d;%dR", &restore_row, &restore_col);
