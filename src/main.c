@@ -1,3 +1,6 @@
+// Enable gnu posix extensions (we need CLOCK_MONOTONIC defined)
+#define _POSIX_C_SOURCE 200809L
+
 /*--- INCLUDES ---*/
 
 #include <errno.h>

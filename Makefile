@@ -14,7 +14,7 @@ TARGET  = tetris
 SOURCES = main.c term.c
 
 # List of libraries to link TARGET against
-LIBRARIES = 
+LIBRARIES = m
 
 # Flags common across compiling targets
 CFLAGS = -MMD -MP -std=c23 -Wall -Wextra $(addprefix -I,$(INC_DIR))
@@ -60,7 +60,7 @@ release: $(TARGET)
 # Rule to link the executable
 $(TARGET): $(OBJECTS)
 	@echo "Linking $(TARGET): $^"
-	@$(CC) $(CFLAGS) $(LDFLAGS) $^ -o $@
+	@$(CC) $(CFLAGS) $(LDFLAGS) $^ -o $@ $(LIBRARIES)
 	
 # Generic compilation rule
 $(OBJ_DIR)%.o: $(SRC_DIR)%.c | MKDIRS
